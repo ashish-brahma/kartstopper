@@ -22,11 +22,8 @@ class NavigationModel: ObservableObject, Codable {
     /// Currently selected item in checklist.
     @Published var selectedItems = Set<CDItem.ID>()
     
-    /// Item which is being currently edited.
-    @Published var itemToEdit: CDItem?
-    
     /// Item whose details are being currently presented.
-    @Published var itemToDescribe: CDItem?
+    @Published var presentedItem: CDItem?
     
     /// Array of cards pushed on dashboard's navigation stack.
     @Published var presentedCards: [Card] = []

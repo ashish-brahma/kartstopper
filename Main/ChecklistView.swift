@@ -44,7 +44,8 @@ struct ChecklistView: View {
     
     @Binding var showEditCart: Bool
     @State private var showAddItem = false
-    @State private var showEditItem = false
+    @State private var itemEditActive = false
+    @State private var allowInstantDismiss = false
     @State private var showItemInfo = false
     @State private var isEditActive = false
     
@@ -83,6 +84,8 @@ struct ChecklistView: View {
                             navModel: navModel,
                             item: item,
                             showItemInfo: $showItemInfo,
+                            itemEditActive: $itemEditActive,
+                            allowEditModeToDismiss: $allowInstantDismiss,
                             proxy: geometryProxy
                         )
                         .listRowBackground(Color.clear)
@@ -92,7 +95,9 @@ struct ChecklistView: View {
                             }
                             
                             EditSwipeButton {
-                                navModel.itemToEdit = item
+                                navModel.presentedItem = item
+                                itemEditActive = true
+                                allowInstantDismiss = true
                                 showItemInfo = true
                             }
                         }
@@ -177,12 +182,14 @@ struct ChecklistView: View {
                 }
                 .environment(\.editMode, .constant(isEditActive ? EditMode.active : EditMode.inactive))
                 .sheet(isPresented: $showItemInfo) {
-                    if let selection = navModel.itemToDescribe {
-                        EditItemView(
+                    if let selection = navModel.presentedItem {
+                        ItemDetailView(
                             viewModel: viewModel,
                             validator: validator,
                             cart: cart,
-                            item: selection
+                            item: selection,
+                            isEditActive: $itemEditActive,
+                            allowEditModeToDismiss: allowInstantDismiss
                         )
                     }
                 }

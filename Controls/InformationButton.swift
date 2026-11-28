@@ -15,6 +15,8 @@ struct InformationButton: View {
     
     let item: CDItem
     @Binding var showItemInfo: Bool
+    @Binding var itemEditActive: Bool
+    @Binding var allowEditModeToDismiss: Bool
     
     var body: some View {
         Label("Info", systemImage: "info.circle")
@@ -22,16 +24,22 @@ struct InformationButton: View {
             .foregroundStyle(Color.info)
             .labelStyle(.iconOnly)
             .onTapGesture {
-                navModel.itemToDescribe = item
+                navModel.presentedItem = item
+                allowEditModeToDismiss = false
+                itemEditActive = false
                 showItemInfo = true
             }
     }
 }
 
 #Preview {
-    InformationButton(navModel: NavigationModel(),
-                      item: .preview,
-                      showItemInfo: .constant(false))
+    InformationButton(
+        navModel: NavigationModel(),
+        item: .preview,
+        showItemInfo: .constant(false),
+        itemEditActive: .constant(false),
+        allowEditModeToDismiss: .constant(false)
+    )
     .environment(\.managedObjectContext,
                   PersistenceController.preview.container.viewContext)
 }

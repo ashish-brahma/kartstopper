@@ -16,6 +16,8 @@ struct ItemRowView: View {
     @ObservedObject var item: CDItem
     
     @Binding var showItemInfo: Bool
+    @Binding var itemEditActive: Bool
+    @Binding var allowEditModeToDismiss: Bool
     
     let proxy: GeometryProxy
     
@@ -58,7 +60,9 @@ struct ItemRowView: View {
                     InformationButton(
                         navModel: navModel,
                         item: item,
-                        showItemInfo: $showItemInfo
+                        showItemInfo: $showItemInfo,
+                        itemEditActive: $itemEditActive,
+                        allowEditModeToDismiss: $allowEditModeToDismiss
                     )
                     .padding(.top, Design.Padding.top)
                     .padding(.leading, 3)
@@ -86,11 +90,15 @@ struct ItemRowView: View {
     GeometryReader { proxy in
         NavigationStack {
             List {
-                ItemRowView(viewModel: .preview,
-                            navModel: NavigationModel(),
-                            item: .preview,
-                            showItemInfo: .constant(false),
-                            proxy: proxy)
+                ItemRowView(
+                    viewModel: .preview,
+                    navModel: NavigationModel(),
+                    item: .preview,
+                    showItemInfo: .constant(false),
+                    itemEditActive: .constant(false),
+                    allowEditModeToDismiss: .constant(false),
+                    proxy: proxy
+                )
             }
             .navigationTitle("Checklist")
             .toolbar {

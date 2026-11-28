@@ -42,7 +42,7 @@
 				AddItemView.swift,
 				EditBudgetAmountView.swift,
 				EditCartView.swift,
-				EditItemView.swift,
+				ItemDetailView.swift,
 				ValidatorModel.swift,
 			);
 			target = 6D6106132E79697500A11C91 /* KartStopper */;
