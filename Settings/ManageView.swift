@@ -14,6 +14,7 @@ struct ManageView: View {
     @ObservedObject var viewModel: ViewModel
     @ObservedObject var preferencesModel: PreferencesModel
     @ObservedObject var navModel: NavigationModel
+    @StateObject var notificationsModel = NotificationsModel()
     
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -103,7 +104,8 @@ struct ManageView: View {
             case .budgetAmount:
                 EditBudgetAmountView(
                     viewModel: viewModel,
-                    preferencesModel: preferencesModel
+                    preferencesModel: preferencesModel,
+                    notificationsModel: notificationsModel
                 )
                 
             case .budgetMode:

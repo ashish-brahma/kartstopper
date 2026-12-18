@@ -14,6 +14,7 @@ internal import Combine
 struct EditBudgetAmountView: View {
     @ObservedObject var viewModel: ViewModel
     @ObservedObject var preferencesModel: PreferencesModel
+    @ObservedObject var notificationsModel: NotificationsModel
     
     @Environment(\.locale) private var locale
     @Environment(\.managedObjectContext) private var viewContext
@@ -60,6 +61,17 @@ struct EditBudgetAmountView: View {
                 budgetAmountFooter()
             }
             .listRowBackground(viewModel.budget.isLocked ? Color(.tertiarySystemFill) : Color(.secondarySystemGroupedBackground))
+            
+            Section {
+                Toggle(
+                    "Remind me to modify amount",
+                    isOn: $viewModel.canRemindToModifyBudgetAmount
+                )
+            } header: {
+                Text("Notifications")
+            } footer: {
+                Text("You'll receive a reminder on the first day of each month.")
+            }
         }
         .navigationTitle("Monthly Budget")
         .navigationBarTitleDisplayMode(.inline)
@@ -82,6 +94,9 @@ struct EditBudgetAmountView: View {
                 viewModel.budget.updateBudgetLock()
             }
         }
+        .onChange(of: viewModel.canRemindToModifyBudgetAmount) { _ in
+            updateEditAmountReminderFlag()
+        }
     }
     
     private func updateAmount() {
@@ -102,6 +117,25 @@ struct EditBudgetAmountView: View {
             
             viewModel.validateOnboarding()
             viewModel.updateOnboardingState()
+        }
+    }
+    
+    private func updateEditAmountReminderFlag() {
+        let savedFlag = preferencesModel.canRemindToModifyBudgetAmount
+        
+        let displayFlag = viewModel.canRemindToModifyBudgetAmount
+        
+        if savedFlag != displayFlag {
+            preferencesModel.objectWillChange.send()
+            preferencesModel.canRemindToModifyBudgetAmount = displayFlag
+            preferencesModel.saveData()
+            
+            // TODO: Implement reminder alerts.
+            if displayFlag {
+                notificationsModel.scheduleEditAmountReminders()
+            } else {
+                notificationsModel.cancelEditAmountReminders()
+            }
         }
     }
     
@@ -162,7 +196,8 @@ extension Date {
     NavigationStack {
         EditBudgetAmountView(
             viewModel: viewModel,
-            preferencesModel: preferencesModel
+            preferencesModel: preferencesModel,
+            notificationsModel: NotificationsModel()
         )
     }
     .task {
@@ -176,7 +211,8 @@ extension Date {
     NavigationStack {
         EditBudgetAmountView(
             viewModel: viewModel,
-            preferencesModel: PreferencesModel()
+            preferencesModel: PreferencesModel(),
+            notificationsModel: NotificationsModel()
         )
     }
 }

@@ -41,6 +41,9 @@ class ViewModel: ObservableObject {
     /// Number of onboarding steps pending.
     @Published var onboardingSteps: Int = 0
     
+    /// Flag to set a reminder notification to modify the budget amount when the field is unlocked.
+    @Published var canRemindToModifyBudgetAmount: Bool = false
+    
     init(
         budget: Budget,
         hasOnboarded: Bool
@@ -59,6 +62,10 @@ class ViewModel: ObservableObject {
             budget.budgetAmount = amount
         } else {
             onboardingSteps += 1
+        }
+        
+        if let editAmountReminderFlag = preferencesModel.canRemindToModifyBudgetAmount {
+            canRemindToModifyBudgetAmount = editAmountReminderFlag
         }
         
         if let mode = preferencesModel.selectedMode {

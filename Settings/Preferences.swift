@@ -14,6 +14,9 @@ class PreferencesModel: ObservableObject, Codable {
     /// Currently set budget amount.
     @Published var budgetAmount: Double?
     
+    /// Flag to set a reminder notification to modify the budget amount when the field is unlocked.
+    @Published var canRemindToModifyBudgetAmount: Bool?
+    
     /// Currently selected budget mode.
     @Published var selectedMode: BudgetMode?
     
@@ -22,6 +25,7 @@ class PreferencesModel: ObservableObject, Codable {
     /// Type that enumerates keys used for encoding and decoding.
     enum CodingKeys: String, CodingKey {
         case budgetAmount
+        case editAmountReminderFlag
         case budgetMode
     }
     
@@ -29,6 +33,7 @@ class PreferencesModel: ObservableObject, Codable {
     func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(budgetAmount, forKey: .budgetAmount)
+        try container.encode(canRemindToModifyBudgetAmount, forKey: .editAmountReminderFlag)
         try container.encodeIfPresent(selectedMode, forKey: .budgetMode)
     }
     
@@ -38,6 +43,7 @@ class PreferencesModel: ObservableObject, Codable {
     required init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.budgetAmount = try container.decodeIfPresent(Double.self, forKey: .budgetAmount)
+        self.canRemindToModifyBudgetAmount = try container.decode(Bool.self, forKey: .editAmountReminderFlag)
         self.selectedMode = try container.decodeIfPresent(BudgetMode.self, forKey: .budgetMode)
     }
     
@@ -51,6 +57,7 @@ class PreferencesModel: ObservableObject, Codable {
                   let model = try? PropertyListDecoder().decode(PreferencesModel.self, from: data)
             else { return }
             self.budgetAmount = model.budgetAmount
+            self.canRemindToModifyBudgetAmount = model.canRemindToModifyBudgetAmount
             self.selectedMode = model.selectedMode
         }
     }
